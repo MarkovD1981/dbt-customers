@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw_customers
+    description: "Сырые данные клиентов из CRM/1С"
+    database: "{{ env_var('DWH_DB', 'dwh') }}"
+    schema: raw
+    tables:
+      - name: customers
+        description: "Клиенты"
+        columns:
+          - name: customer_id
+            tests: [unique, not_null]
+      - name: orders
+        description: "Заказы (для расчёта LTV/RFM)"
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 12, period: hour}
+          error_after: {count: 24, period: hour}
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+          - name: customer_id
+            tests: [not_null]
+          - name: order_date
+            tests: [not_null]

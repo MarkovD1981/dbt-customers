@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: fact_customer_ltv
+    description: "LTV клиентов (агрегаты по заказам)"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: ltv
+        tests: [not_null]
+
+  - name: fact_customer_rfm
+    description: "RFM-сегментация клиентов"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: rfm_segment
+        tests:
+          - accepted_values:
+              values: ['champions', 'loyal', 'potential', 'at_risk', 'lost']

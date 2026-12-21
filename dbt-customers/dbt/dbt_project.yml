@@ -1,0 +1,35 @@
+name: 'dbt_customers'
+version: '1.0.0'
+config-version: 2
+
+profile: 'dbt_customers'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  start_date: '2023-01-01'
+
+models:
+  dbt_customers:
+    +materialized: view
+    stg:
+      +schema: stg_customers
+      +materialized: view
+      +tags: ['stg']
+    core:
+      +schema: core_customers
+      +materialized: table
+      +tags: ['core']
+    mart:
+      +schema: mart_customers
+      +materialized: table
+      +tags: ['mart']

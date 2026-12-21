@@ -1,0 +1,64 @@
+name: dbt-customers-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dwh_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DWH_HOST: localhost
+      DWH_PORT: 5432
+      DWH_DB: dwh_ci
+      DBT_CUSTOMERS_PASSWORD: customers_pass
+      DBT_TARGET: ci
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-dev.txt
+
+      - name: Init CI database
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d dwh_ci <<'EOF'
+          CREATE ROLE dbt_customers LOGIN PASSWORD 'customers_pass';
+          GRANT CREATE ON DATABASE dwh_ci TO dbt_customers;
+          CREATE SCHEMA IF NOT EXISTS raw AUTHORIZATION postgres;
+          CREATE SCHEMA IF NOT EXISTS stg_customers AUTHORIZATION dbt_customers;
+          CREATE SCHEMA IF NOT EXISTS core_customers AUTHORIZATION dbt_customers;
+          CREATE SCHEMA IF NOT EXISTS mart_customers AUTHORIZATION dbt_customers;
+          GRANT USAGE ON SCHEMA raw TO dbt_customers;
+          GRANT SELECT ON ALL TABLES IN SCHEMA raw TO dbt_customers;
+          EOF
+
+      - name: dbt deps
+        run: cd dbt && dbt deps --profiles-dir .
+
+      - name: dbt build
+        run: cd dbt && dbt build --profiles-dir . --target ci --empty
+
+      - name: sqlfluff lint
+        run: sqlfluff lint dbt/models
+
+      - name: ruff check
+        run: ruff check .
