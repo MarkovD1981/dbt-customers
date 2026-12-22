@@ -18,3 +18,17 @@ models:
         tests: [not_null]
       - name: customers_count
         tests: [not_null]
+
+  - name: mart_customer_avg_order_value
+    description: "Витрина среднего чека по клиентам"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: customer_name
+        tests: [not_null]
+      - name: orders_count
+        tests: [not_null]
+      - name: total_revenue
+        tests: [not_null]
+      - name: avg_order_value
+        tests: [not_null]
