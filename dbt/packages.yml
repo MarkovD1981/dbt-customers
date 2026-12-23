@@ -1,1 +1,3 @@
-packages: []
+packages:
+  - git: "https://github.com/MarkovD1981/dbt-shared.git"
+    revision: main
