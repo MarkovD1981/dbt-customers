@@ -1,0 +1,24 @@
+version: 2
+
+exposures:
+  - name: customer_segments_dashboard
+    type: dashboard
+    maturity: high
+    description: "Дашборд RFM-сегментов клиентов"
+    depends_on:
+      - ref('mart_customer_segments')
+    owner:
+      name: "CRM Team"
+      email: "crm@example.com"
+    url: "http://localhost:3000/dashboard/customer-segments"
+
+  - name: customer_ltv_report
+    type: dashboard
+    maturity: medium
+    description: "Отчёт по LTV клиентов"
+    depends_on:
+      - ref('mart_customer_avg_order_value')
+    owner:
+      name: "Finance Team"
+      email: "finance@example.com"
+    url: "http://localhost:3000/dashboard/customer-ltv"

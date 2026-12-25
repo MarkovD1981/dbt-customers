@@ -42,3 +42,12 @@ lint: sqlfluff ruff
 
 clean:
 	rm -rf dbt/target dbt/logs dbt/dbt_packages dbt/package-lock.yml
+
+freshness:
+	cd dbt && $(DBT) source freshness --profiles-dir . --target $(TARGET)
+
+docs:
+	cd dbt && $(DBT) docs generate --profiles-dir . --target $(TARGET)
+
+docs-serve:
+	cd dbt && $(DBT) docs serve --profiles-dir . --target $(TARGET) --port 8083
